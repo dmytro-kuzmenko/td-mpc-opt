@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<style>
+:root { --accent-burgundy:#7A1C32; --accent-ochre:#C4861C }
+@media (prefers-color-scheme:dark) { :root { --accent-burgundy:#D45270; --accent-ochre:#E6AA3E } }
+</style>
+<path fill="var(--accent-burgundy)" d="M1 4h30l-4 6H5zm6 9h18l-4 6H11z"/>
+<circle cx="16" cy="26" r="4" fill="var(--accent-ochre)"/>
+</svg>

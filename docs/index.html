@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TD-MPC-Opt · Distilling Model-Based Multi-Task Reinforcement Learning Agents</title>
+<meta name="description" content="Reward-level distillation and FP16 quantization bring TD-MPC2 to 3.9 MiB with a normalized score of 28.45 on MT30.">
+<meta property="og:title" content="TD-MPC-Opt · Distilling Model-Based Multi-Task Reinforcement Learning Agents">
+<meta property="og:description" content="From a 317M teacher to a 1M student on MT30. Explore training trajectories, ablations and quantization results.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dmytro-kuzmenko.github.io/td-mpc-opt/">
+<link rel="canonical" href="https://dmytro-kuzmenko.github.io/td-mpc-opt/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#14100E">
+<meta name="theme-color" content="#FAF6F0">
+<script>
+try {
+  const theme = localStorage.getItem("td-mpc-opt-theme");
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+} catch {}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar">
+<a class="brand" href="#hero"><svg viewBox="0 0 32 32" aria-hidden="true">
+<path fill="var(--accent-burgundy)" d="M1 4h30l-4 6H5zm6 9h18l-4 6H11z"/>
+<circle cx="16" cy="26" r="4" fill="var(--accent-ochre)"/>
+</svg>TD-MPC-Opt</a>
+<nav><a href="#method">Method</a><a href="#results">Results</a><a href="#quantization">Quantization</a><a href="#code">Code</a><a href="#cite">Cite</a></nav>
+<button hidden id="theme" aria-label="Dark mode" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14A9 9 0 0 1 10 3A9 9 0 1 0 20 14Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g></svg></button>
+</div></header>
+<main class="wrap" id="main">
+<section id="hero">
+<div class="intro">
+<div>
+<span class="venue">AAMAS 2025 · Preprint</span>
+<h1><span>TD-MPC-Opt</span> <span>Distilling Model-Based Multi-Task Reinforcement Learning Agents</span></h1>
+<p>Reward-level distillation and FP16 quantization compress a 317M-parameter TD-MPC2 world model into a compact 1M-parameter student that outperforms direct training on MT30.</p>
+<p class="authors"><a href="https://dmytro-kuzmenko.github.io/">Dmytro Kuzmenko</a> · <a href="https://scholar.google.com/citations?user=jfjZfnoAAAAJ&amp;hl=en">Nadiya Shvai</a></p>
+<small>National University of Kyiv-Mohyla Academy (NaUKMA), Kyiv, Ukraine</small>
+<div class="actions">
+<a href="https://arxiv.org/abs/2507.01823">Preprint</a>
+<a href="https://dl.acm.org/doi/10.5555/3709347.3743949">AAMAS '25</a>
+<a href="https://arxiv.org/abs/2501.05329">AAMAS arXiv</a>
+<a href="https://github.com/dmytro-kuzmenko/td-mpc-opt">Code</a>
+<a href="#cite">BibTeX</a>
+</div>
+<small class="meta">AAMAS '25 Extended Abstract (pp. 2597–2599) · Full preprint arXiv:2507.01823</small>
+</div>
+<figure class="teaser">
+<svg viewBox="0 0 480 530" role="img" aria-labelledby="flow">
+<title id="flow">The student combines its TD-MPC2 loss with the mean squared difference between teacher and student rewards, then undergoes FP16 quantization.</title>
+<defs>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="var(--ink-muted)"/></marker>
+<marker id="heat" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 8 4 0 8Z" fill="var(--accent-orange)"/></marker>
+</defs>
+<g class="wire" marker-end="url(#arrow)">
+<path d="M240 44V63H110V84"/><path d="M240 63H370V84"/>
+<path d="M110 158V190"/><path d="M370 158V173H300V190"/>
+<path d="M370 173H412V278"/><path d="M412 350V375H330V398"/>
+<path d="M240 448V480"/>
+</g>
+<g class="wire hot" marker-end="url(#heat)">
+<path d="M110 234V253H205V278"/><path d="M300 234V253H205"/>
+<path d="M160 350V398"/>
+</g>
+<rect x="114" y="2" width="252" height="42" rx="21"/>
+<text x="240" y="29">State-action batch (s, a)</text>
+<rect class="teacher" x="6" y="86" width="208" height="72" rx="13"/>
+<text class="bold" x="110" y="116">Frozen Teacher</text><text class="muted" x="110" y="141">317M params</text>
+<rect class="student" x="266" y="86" width="208" height="72" rx="13"/>
+<text class="bold" x="370" y="116">Trainable Student</text><text class="muted" x="370" y="141">1M params</text>
+<rect x="48" y="192" width="124" height="42" rx="12"/><rect x="238" y="192" width="124" height="42" rx="12"/>
+<text class="formula" x="110" y="218">R<tspan dy="4" font-size="12">T</tspan><tspan dy="-4">&#8203;</tspan>(s, a)</text><text class="formula" x="300" y="218">R<tspan dy="4" font-size="12">S</tspan><tspan dy="-4">&#8203;</tspan>(s, a)</text>
+<g class="chosen"><rect x="22" y="280" width="276" height="70" rx="13"/>
+<text class="bold" x="160" y="309">Reward Distillation</text>
+<text class="formula" x="160" y="334">L<tspan dy="4" font-size="12">dist</tspan><tspan dy="-4">&#8203;</tspan> = MSE(R<tspan dy="4" font-size="12">T</tspan><tspan dy="-4">&#8203;</tspan>, R<tspan dy="4" font-size="12">S</tspan><tspan dy="-4">&#8203;</tspan>)</text></g>
+<rect x="351" y="280" width="122" height="70" rx="13"/>
+<text class="formula" x="412" y="308">L<tspan dy="4" font-size="12">orig</tspan><tspan dy="-4">&#8203;</tspan></text><text x="412" y="333">(L<tspan dy="4" font-size="12">c</tspan><tspan dy="-4">&#8203;</tspan>, L<tspan dy="4" font-size="12">r</tspan><tspan dy="-4">&#8203;</tspan>, L<tspan dy="4" font-size="12">v</tspan><tspan dy="-4">&#8203;</tspan>)</text>
+<rect x="90" y="400" width="300" height="48" rx="12"/>
+<text class="formula" x="240" y="430">L<tspan dy="4" font-size="12">total</tspan><tspan dy="-4">&#8203;</tspan> = L<tspan dy="4" font-size="12">orig</tspan><tspan dy="-4">&#8203;</tspan> + d · L<tspan dy="4" font-size="12">dist</tspan><tspan dy="-4">&#8203;</tspan></text>
+<g class="output"><rect x="66" y="482" width="348" height="46" rx="23"/>
+<text x="240" y="511">FP16 Student · 3.9 MiB · 28.45 NS</text></g>
+</svg>
+</figure>
+</div>
+<div class="stats">
+<div><strong>28.45</strong>MT30 normalized score, FP16 distilled 1M<span>+50.2% vs 18.93</span></div>
+<div><strong>317×</strong>Parameter reduction, teacher → student<span>317M → 1M</span></div>
+<div><strong>3.9 MiB</strong>Model size after FP16 quantization<span>~50% smaller</span></div>
+<div><strong>1× RTX 3060</strong>Single 12 GB GPU across 690K episodes<span>MT30 benchmark</span></div>
+</div>
+</section>
+<section id="method">
+<span class="label">01 · Method</span>
+<h2>Reward-level distillation</h2>
+<p>A frozen 317M-parameter TD-MPC2 teacher and a trainable 1M-parameter student predict rewards for the same state-action pairs. Both draw on MT30’s 690,000 episodes, covering 345.9 million transitions.</p>
+<p>The teacher encodes each state in 1,376 dimensions. The student has just 128. Comparing their scalar reward predictions gives the student a training signal that works across both representations.</p>
+<div class="math-card">
+<div class="math-wrap" tabindex="0">
+<div>L<sub>orig</sub> = α<sub>c</sub> L<sub>c</sub> + α<sub>r</sub> L<sub>r</sub> + α<sub>v</sub> L<sub>v</sub></div>
+<div>L<sub>dist</sub> = MSE(R<sub>teacher</sub>(s, a), R<sub>student</sub>(s, a))</div>
+<div>L<sub>total</sub> = L<sub>orig</sub> + <i>d</i> · L<sub>dist</sub></div>
+</div>
+<p>The consistency, reward and value losses use α<sub>c</sub> = 20, α<sub>r</sub> = 0.1 and α<sub>v</sub> = 0.1. Termination loss is inactive on non-episodic MT30. Among the tested weights <i>d</i> ∈ [0, 1], <strong><i>d</i> = 0.4</strong> scored highest.</p>
+</div>
+<div class="pair">
+<div><h3>Why reward-only works</h3><p>Matching rewards transfers the teacher’s task preferences while letting the student learn its own representation. At 200K steps, reward-only training scored 17.85. Projecting the teacher’s latent state into 128 dimensions scored 7.69 with a linear map and 8.78 with PCA.</p></div>
+<div><h3>Train once, distill many</h3><p>One trained teacher can supervise multiple lightweight students. Each run can use a batch size and training budget suited to the available hardware, then target a precision that fits the deployment device.</p></div>
+</div>
+<dl class="backbones">
+<div><dt>200K steps</dt><dd>Short-horizon</dd><dd>With limited compute and a batch size of 256, the student scores 17.85 versus 14.04 for direct training.</dd></div>
+<div><dt>337K steps</dt><dd>Full dataset</dd><dd>After one pass over MT30 at batch size 1024, direct training leads with 26.94 versus 25.44 for distillation.</dd></div>
+<div><dt>1M steps</dt><dd>Extended</dd><dd>Repeated refinement at batch size 256 yields 28.12 versus 27.36 for direct training. FP16 brings the score to 28.45.</dd></div>
+</dl>
+</section>
+<section id="results">
+<span class="label">02 · Results</span>
+<h2>MT30 benchmark results</h2>
+<p>MT30 averages normalized scores (NS) across 30 continuous-control tasks on a scale from 0 to 100. A score of 100 means optimal performance on every task. The published 1M TD-MPC2 baseline scores 18.93.</p>
+<figure class="trajectory">
+<div class="legend"><span>Distilled (d=0.4)</span><span>Direct baseline</span></div>
+<div class="scroll-frame" tabindex="0">
+<svg viewBox="0 0 980 440" role="img" aria-labelledby="trend">
+<title id="trend">MT30 normalized scores over one million steps. Distillation leads at four of five checkpoints. Direct training briefly leads at 800K.</title>
+<text transform="translate(22 200) rotate(-90)">Normalized score</text>
+<path d="M88 360H940" stroke="var(--border)"/><text x="60" y="365">12</text>
+<path d="M88 280H940" stroke="var(--border)"/><text x="60" y="285">16</text>
+<path d="M88 200H940" stroke="var(--border)"/><text x="60" y="205">20</text>
+<path d="M88 120H940" stroke="var(--border)"/><text x="60" y="125">24</text>
+<path d="M88 40H940" stroke="var(--border)"/><text x="60" y="45">28</text>
+<path d="M88 221.4H940" stroke="var(--ink-muted)" stroke-width="1.5" stroke-dasharray="2 5"/>
+<text x="795" y="211">Published 1M baseline (18.93)</text>
+<text x="110" y="391">200K</text>
+<text x="310" y="391">400K</text>
+<text x="510" y="391">600K</text>
+<text x="710" y="391">800K</text>
+<text x="910" y="391">1M</text>
+<text x="510" y="427">Training steps</text>
+<g class="values" color="var(--accent-orange)">
+<polyline points="110,320 310,260 510,192 710,100 910,48" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="9 7"/>
+<path d="M105 315h10v10h-10Z" fill="currentColor"/>
+<text x="110" y="345">14.0</text>
+<path d="M305 255h10v10h-10Z" fill="currentColor"/>
+<text x="310" y="285">17.0</text>
+<path d="M505 187h10v10h-10Z" fill="currentColor"/>
+<text x="510" y="217">20.4</text>
+<path d="M705 95h10v10h-10Z" fill="currentColor"/>
+<text x="710" y="85">25.0</text>
+<path d="M905 43h10v10h-10Z" fill="currentColor"/>
+<text x="910" y="73">27.6</text>
+</g>
+<g class="values" color="var(--accent-burgundy)">
+<polyline points="110,242 310,238 510,84 710,110 910,36" fill="none" stroke="currentColor" stroke-width="3" />
+<circle cx="110" cy="242" r="6" fill="currentColor"/>
+<text x="110" y="210">17.9</text>
+<circle cx="310" cy="238" r="6" fill="currentColor"/>
+<text x="290" y="210">18.1</text>
+<circle cx="510" cy="84" r="6" fill="currentColor"/>
+<text x="510" y="69">25.8</text>
+<circle cx="710" cy="110" r="6" fill="currentColor"/>
+<text x="710" y="135">24.5</text>
+<circle cx="910" cy="36" r="6" fill="currentColor"/>
+<text x="910" y="21">28.2</text>
+</g>
+</svg></div>
+<figcaption>Figure 1 · MT30 training trajectories for 1M-parameter models at batch size 256. The plotted checkpoints come from the figures notebook. Its endpoints (28.2 and 27.6) differ from the manuscript’s final FP32 scores (28.12 and 27.36) in Table 1.</figcaption>
+</figure>
+<div class="tables">
+<article id="panel-1"><h3>Sample Efficiency &amp; Horizons</h3>
+<div class="scroll-frame" tabindex="0"><table>
+<caption>Table 1 · MT30 performance of 1M-parameter students and direct baselines</caption>
+<thead><tr><th scope="col">Method</th><th scope="col">Batch size</th><th scope="col">Training steps</th><th scope="col">Normalized score</th></tr></thead>
+<tbody>
+<tr><th scope="row">Distilled</th><td>128</td><td>200K</td><td>17.37</td></tr>
+<tr><th scope="row">Direct baseline</th><td>256</td><td>200K</td><td>14.04</td></tr>
+<tr><th scope="row">Distilled</th><td>256</td><td>200K</td><td>17.85</td></tr>
+<tr><th scope="row">Direct baseline</th><td>1024</td><td>200K</td><td>18.70</td></tr>
+<tr><th scope="row">Distilled</th><td>1024</td><td>200K</td><td>18.11</td></tr>
+<tr><th scope="row">Direct baseline</th><td>1024</td><td>337K</td><td>26.94</td></tr>
+<tr><th scope="row">Distilled</th><td>1024</td><td>337K</td><td>25.44</td></tr>
+<tr><th scope="row">Direct baseline</th><td>256</td><td>1M</td><td>27.36</td></tr>
+<tr><th scope="row">Distilled</th><td>256</td><td>1M</td><td>28.12</td></tr>
+<tr><th scope="row">Distilled &amp; FP16 quantized</th><td>256</td><td>1M</td><td class="best">28.45</td></tr>
+</tbody></table></div>
+</article>
+<article id="panel-2"><h3>Distillation Strategy &amp; d</h3>
+<div class="scroll-frame" tabindex="0"><table>
+<caption>Table 2 · 200K steps · Batch size 256 · 317M teacher</caption>
+<thead><tr><th scope="col">Distillation method</th><th scope="col"><i>d</i></th><th scope="col">Normalized score</th></tr></thead>
+<tbody>
+<tr><th scope="row">Latent (linear projection)</th><td>–</td><td>7.69</td></tr>
+<tr><th scope="row">Latent (PCA)</th><td>–</td><td>8.78</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.05</td><td>13.61</td></tr>
+<tr><th scope="row">No distillation</th><td>–</td><td>14.04</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.25</td><td>14.49</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.40</td><td class="best">17.85</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.55</td><td>16.08</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.60</td><td>14.83</td></tr>
+<tr><th scope="row">Reward-only</th><td>0.90</td><td>13.79</td></tr>
+</tbody></table></div>
+</article>
+<article id="panel-3"><h3>Teacher Capacity</h3>
+<div class="scroll-frame" tabindex="0"><table>
+<caption>Table 3 · 1M student · 200K steps · Batch size 256</caption>
+<thead><tr><th scope="col">Teacher parameters</th><th scope="col">Normalized score</th></tr></thead>
+<tbody>
+<tr><th scope="row">48M</th><td>13.61</td></tr>
+<tr><th scope="row">317M</th><td class="best">17.85</td></tr>
+</tbody></table></div>
+</article>
+</div>
+<h3>Key takeaways &amp; scope</h3>
+<ul>
+<li>At 200K steps, distillation adds 3.81 points at batch size 256. At 1024 it trails direct training by 0.59 points.</li>
+<li>Reward-only distillation scores 17.85, more than twice the best latent projection result of 8.78.</li>
+<li>Increasing teacher capacity from 48M to 317M adds 4.24 points to the same 1M student.</li>
+<li>These experiments cover simulated MT30 tasks. Physical robot validation and scaling to MT80 remain future work.</li>
+</ul>
+</section>
+<section id="quantization">
+<span class="label">03 · Quantization</span>
+<h2>Post-training quantization</h2>
+<p>After 1M steps at batch size 256 and <i>d</i> = 0.4, the distilled FP32 student occupies 7.9 MiB and scores 28.12. Converting that checkpoint to FP16 halves its size while preserving control performance.</p>
+<div class="regimes">
+<div>
+<svg viewBox="0 0 300 88" aria-hidden="true" color="var(--accent-burgundy)">
+<text x="82" y="22">FP32 · 7.9 MiB</text>
+<rect x="10" y="32" width="280" height="14" rx="4"/>
+<rect class="memory" x="10" y="55" width="138.23" height="20" rx="4"/>
+</svg>
+<code>FP16</code>3.9 MiB · −50% size
+<strong>28.45 NS</strong><small>16-bit weights and activations preserve performance and yield the highest score.</small>
+</div>
+<div>
+<svg viewBox="0 0 300 88" aria-hidden="true" color="var(--accent-ochre)">
+<text x="82" y="22">FP32 · 7.9 MiB</text>
+<rect x="10" y="32" width="280" height="14" rx="4"/>
+<rect class="memory" x="10" y="55" width="99.24" height="20" rx="4"/>
+</svg>
+<code>Mixed</code>2.8 MiB · −64.6% size
+<strong>13.53 NS</strong><small>INT8 compute layers with FP16 input, output and normalization lead to a moderate loss in control performance.</small>
+</div>
+<div>
+<svg viewBox="0 0 300 88" aria-hidden="true" color="var(--accent-orange)">
+<text x="82" y="22">FP32 · 7.9 MiB</text>
+<rect x="10" y="32" width="280" height="14" rx="4"/>
+<rect class="memory" x="10" y="55" width="69.11" height="20" rx="4"/>
+</svg>
+<code>INT8</code>1.95 MiB · −75.3% size
+<strong>5.09 NS</strong><small>Using INT8 in every layer severely degrades control performance.</small>
+</div>
+</div><div class="tables">
+<div class="scroll-frame" tabindex="0"><table>
+<caption>Table 4 · Post-training compression of the distilled 1M student</caption>
+<thead><tr><th scope="col">Precision</th><th scope="col">Normalized score</th><th scope="col">Model size (MiB)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Original FP32</th><td>28.12</td><td>7.9</td></tr>
+<tr><th scope="row">FP16</th><td class="best">28.45</td><td>3.9</td></tr>
+<tr><th scope="row">Mixed</th><td>13.53</td><td>2.8</td></tr>
+<tr><th scope="row">INT8</th><td>5.09</td><td>1.95</td></tr>
+</tbody></table></div>
+</div>
+</section>
+<section id="code">
+<span class="label">04 · Code</span>
+<h2>Run it</h2>
+<p>Hydra combines <code>generic.yaml</code> with <code>student_config/config_mt30.yaml</code> and <code>teacher_config/config_multi_distill_317M.yaml</code>. Set the MT30 dataset and teacher paths before training. The repository includes pretrained quantized checkpoints of the distilled student in <code>./tdmpc2/models</code>.</p>
+<div class="snippet">
+<div class="snippet-head"><span>Install</span><button hidden aria-live="polite">Copy</button></div>
+<pre><code>git clone https://github.com/dmytro-kuzmenko/td-mpc-opt.git
+cd td-mpc-opt
+conda env create -f docker/environment.yaml
+pip install gym==0.21.0</code></pre>
+</div>
+<small>Activate the <code>tdmpc2</code> environment before installing Gym. Run the Python scripts from <code>tdmpc2/</code> and use absolute checkpoint paths there.</small>
+<div class="snippet">
+<div class="snippet-head"><span>Distill &amp; Train</span><button hidden aria-live="polite">Copy</button></div>
+<pre><code>python train.py</code></pre>
+</div>
+<div class="snippet">
+<div class="snippet-head"><span>Evaluate &amp; Quantize</span><button hidden aria-live="polite">Copy</button></div>
+<pre><code>python evaluate.py checkpoint=./tdmpc2/models/mt30_1M_steps_045dist_fp16.pt
+python quantize.py --checkpoint ./tdmpc2/models/mt30_1M_steps_045dist.pt</code></pre>
+</div>
+<small>The README shows repository-relative paths. The current <code>quantize.py</code> reads a fixed path inside <code>torch.load</code> and ignores <code>--checkpoint</code>. Set that path to your trained FP32 checkpoint first. Only the quantized variants ship with the repository.</small>
+</section>
+<section id="cite">
+<span class="label">05 · Cite</span>
+<h2>Citation</h2>
+<div class="snippet">
+<div class="snippet-head"><span>Full preprint (arXiv:2507.01823)</span><button hidden aria-live="polite">Copy</button></div>
+<pre><code>@misc{kuzmenko2025tdmpcoptdistillingmodelbasedmultitask,
+  title={TD-MPC-Opt: Distilling Model-Based Multi-Task Reinforcement Learning Agents},
+  author={Dmytro Kuzmenko and Nadiya Shvai},
+  year={2025},
+  eprint={2507.01823},
+  archivePrefix={arXiv},
+  primaryClass={cs.LG},
+  url={https://arxiv.org/abs/2507.01823},
+}</code></pre>
+</div>
+<div class="snippet">
+<div class="snippet-head"><span>AAMAS 2025 extended abstract</span><button hidden aria-live="polite">Copy</button></div>
+<pre><code>@inproceedings{10.5555/3709347.3743949,
+  author = {Kuzmenko, Dmytro and Shvai, Nadiya},
+  title = {Knowledge Transfer in Model-Based Reinforcement Learning Agents for Efficient Multi-Task Learning},
+  year = {2025},
+  isbn = {9798400714269},
+  publisher = {International Foundation for Autonomous Agents and Multiagent Systems},
+  address = {Richland, SC},
+  booktitle = {Proceedings of the 24th International Conference on Autonomous Agents and Multiagent Systems},
+  pages = {2597-2599},
+  numpages = {3},
+  keywords = {efficient rl agents, knowledge distillation, model compression, model-based reinforcement learning, multi-task learning},
+  location = {Detroit, MI, USA},
+  series = {AAMAS '25}
+}</code></pre>
+</div>
+</section>
+</main>
+<footer class="wrap"><span>TD-MPC-Opt · Kuzmenko &amp; Shvai · AAMAS 2025 &amp; Preprint</span>
+<span><a href="https://github.com/dmytro-kuzmenko/td-mpc-opt">Code</a> · <a href="https://arxiv.org/abs/2507.01823">Preprint</a> · <a href="https://dl.acm.org/doi/10.5555/3709347.3743949">AAMAS '25</a> · <a href="https://github.com/dmytro-kuzmenko/td-mpc-opt/blob/main/LICENSE">MIT</a></span></footer>
+</body>
+</html>

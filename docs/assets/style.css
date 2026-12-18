@@ -1,0 +1,255 @@
+:root {
+  color-scheme: light;
+  --code: var(--surface);
+  --bg: #FAF6F0;
+  --surface: #F3ECE1;
+  --surface-strong: #EAE0D0;
+  --border: #DFD2BE;
+  --ink: #1E1815;
+  --ink-muted: #61544B;
+  --accent-burgundy: #7A1C32;
+  --accent-orange: #C75123;
+  --accent-ochre: #C4861C;
+  --series-muted: #B9A99A;
+  --serif: Newsreader, Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --tint: color-mix(in srgb, var(--accent-burgundy) 9%, var(--bg));
+  --rule: 1px solid var(--border);
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --offset: 60px;
+  scroll-padding-top: var(--offset);
+  scroll-behavior: smooth;
+  accent-color: var(--accent-burgundy);
+}
+[data-theme="dark"] {
+  color-scheme: dark; --code: var(--surface-strong);
+  --bg: #14100E;
+  --surface: #1E1815;
+  --surface-strong: #29211C;
+  --border: #3A2E27;
+  --ink: #F2EAE0;
+  --ink-muted: #B2A397;
+  --accent-burgundy: #D45270;
+  --accent-orange: #E87442;
+  --accent-ochre: #E6AA3E;
+  --series-muted: #6E5F55;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark; --code: var(--surface-strong);
+    --bg: #14100E;
+    --surface: #1E1815;
+    --surface-strong: #29211C;
+    --border: #3A2E27;
+    --ink: #F2EAE0;
+    --ink-muted: #B2A397;
+    --accent-burgundy: #D45270;
+    --accent-orange: #E87442;
+    --accent-ochre: #E6AA3E;
+    --series-muted: #6E5F55;
+  }
+}
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink-muted) var(--surface);
+  transition: color .2s, background-color .2s, border-color .2s, transform .2s;
+  transition-timing-function: cubic-bezier(.22,1,.36,1);
+}
+[hidden] { display: none !important }
+::selection { background: color-mix(in srgb, var(--accent-ochre) 32%, transparent) }
+:focus-visible { outline: 2px solid var(--accent-orange); outline-offset: 3px }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1.0625rem/1.68 var(--sans) }
+.wrap { width: min(1120px, 100% - 2 * var(--gutter)); margin: auto }
+a { color: var(--accent-burgundy); text-underline-offset: .22em; text-decoration-color: var(--series-muted) }
+a:hover { text-decoration-color: currentColor }
+button { cursor: pointer; font: inherit; color: inherit; background: none; border: 0 }
+.skip { position: fixed; top: -8rem; z-index: 4; background: var(--bg); padding: 8px }
+.skip:focus { top: 8px }
+header {
+  position: sticky; top: 0; z-index: 3;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: var(--rule);
+}
+.bar, nav, .brand, .actions, footer, .segments { display: flex; align-items: center }
+.bar { height: 59px; gap: 24px }
+.bar a, .actions a { text-decoration: none }
+.brand { margin-right: auto; gap: 8px; font: 600 1.65rem/1 var(--serif); color: var(--ink) }
+.brand svg { width: 30px; color: var(--accent-burgundy); fill: currentColor }
+nav { gap: 24px }
+nav a { font-size: .875rem; color: var(--ink-muted); font-weight: 600 }
+nav a:is(:hover,[aria-current]) { color: var(--accent-burgundy); text-decoration: underline; text-underline-offset: 6px }
+#theme { border: var(--rule); border-radius: 50%; padding: 8px }
+#theme svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+[aria-pressed=false] .sun, [aria-pressed=true] .moon { display: none }
+section { padding: clamp(3.5rem,6.5vw,5.25rem) 0; overflow-wrap: anywhere }
+section + section, footer { border-top: var(--rule) }
+h1,h2 { font: 500 clamp(2.4rem,4.6vw,3.75rem)/1.06 var(--serif); margin: 20px 0; letter-spacing: -.025em; text-wrap: balance }
+h2 { font-size: clamp(1.7rem,2.8vw,2.35rem); letter-spacing: -.02em; margin: 0 0 24px }
+h3 { font: 600 1.05rem/1.5 var(--sans); margin: 32px 0 8px }
+p { max-width: 66ch; margin: 0 0 16px }
+small, footer, figcaption, .stats { font-size: .875rem; line-height: 1.55; color: var(--ink-muted) }
+small { display: block }
+.label, .venue, .meta { font: 500 .75rem/1.6 var(--mono); color: var(--accent-burgundy) }
+.label { color: var(--accent-ochre); display: block; text-transform: uppercase; letter-spacing: .14em; margin-bottom: 12px }
+#hero { padding: clamp(32px,3vw,48px) 0 40px }
+.intro, .pair, .stats { display: grid; gap: 24px }
+.intro { grid-template-columns: minmax(0,1fr) minmax(0,1.04fr); align-items: center; gap: 5% }
+.venue { display: inline-flex; gap: 8px; align-items: center; padding: 5px 12px; border-radius: 24px; background: var(--tint) }
+.venue::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent-ochre) }
+#hero h1 { margin: 16px 0 }
+#hero h1 span:first-child { display: block; color: var(--accent-burgundy); margin-bottom: 4px }
+#hero h1 span:last-child { display: block; font-size: clamp(2rem,3.25vw,2.9rem); letter-spacing: -.025em }
+.authors { font-weight: 600; margin: 16px 0 4px; font-size: 1rem }
+.actions { flex-wrap: wrap; gap: 8px; margin: 20px 0 10px }
+.actions a { border: var(--rule); border-radius: 30px; padding: 10px 20px; font: 600 .875rem/1.4 var(--sans); color: var(--ink) }
+.actions a:first-child { background: var(--accent-burgundy); color: var(--bg); border-color: transparent }
+.actions a:hover { transform: translateY(-2px); border-color: var(--accent-burgundy) }
+.meta { font-size: .8125rem; color: var(--ink-muted) }
+.stats span { display: block; margin-top: 5px; font: 500 .8125rem var(--mono); color: var(--accent-ochre); text-transform: uppercase; letter-spacing: .08em }
+#method > p { font-size: 1.0625rem }
+section:not(#method) > h2 + p { font-size: 1.1875rem }
+section > h2 + p code { font-size: .95em }
+.stats { font-size: .8125rem; margin-top: 32px; padding-top: 24px; border-top: var(--rule); grid-template-columns: repeat(4,1fr) }
+.stats div + div { border-left: var(--rule); padding-left: 24px }
+.stats strong { display: block; font: 500 clamp(1.55rem,2.5vw,2.25rem)/1.2 var(--serif); color: var(--accent-burgundy); margin-bottom: 6px }
+.stats strong, table { font-variant-numeric: tabular-nums }
+
+svg { display: block; width: 100% }
+.teaser, .pair > div { background: var(--surface); border: var(--rule); border-radius: 14px }
+.teaser {
+  padding: 4%;
+  margin: 0;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink-muted) 18%, transparent) .8px, transparent 1px);
+  background-size: 16px 16px;
+}
+.teaser svg { max-height: 560px }
+svg text { text-anchor: middle; font: 500 16px var(--sans); fill: var(--ink) }
+svg .muted { fill: var(--ink-muted) }
+svg .bold { font-weight: 700 }
+svg rect { fill: var(--surface); stroke: var(--border); stroke-width: 1.5 }
+
+.teaser svg rect { fill: var(--bg) }
+.teaser rect.teacher { fill: var(--tint); stroke: var(--accent-burgundy) }
+.wire { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+main .wire { color: var(--ink-muted) }
+.teaser .chosen rect { fill: color-mix(in srgb,var(--accent-orange) 12%,var(--bg)); stroke: var(--accent-orange); stroke-width: 2 }
+.chosen .wire, .wire.hot { stroke: var(--accent-orange); stroke-width: 3 }
+figure { margin: 32px 0 0 }
+.backbones, .regimes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-block: var(--rule); font-size: 1rem; margin: 32px 0 0 }
+.backbones > div, .regimes > div { padding: 20px }
+.backbones div + div, .regimes div + div { border-left: var(--rule) }
+dt, .regimes code { display: block; font: 500 1rem/1.7 var(--mono); color: var(--accent-burgundy) }
+dd { margin: 0 }
+dt + dd { color: var(--ink-muted); margin-bottom: 6px }
+.regimes { text-align: center }
+.regimes svg { max-width: 300px; margin: 0 auto 16px }
+.regimes strong { display: block; margin-top: 8px; font: 500 1.45rem var(--serif) }
+figcaption { margin-top: 12px }
+.pair { grid-template-columns: 1fr 1fr; margin: 32px 0 16px }
+.pair > div { padding: 24px }
+.pair h3 { margin-top: 0; color: var(--accent-burgundy) }
+.pair p { margin: 0; font-size: 1rem }
+.scroll-frame, pre, .segments { overflow-x: auto }
+.scroller { position: relative; min-width: 0 }
+.scroller.more::before {
+  content: ""; position: absolute; inset: 0 0 0 auto; width: 32px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--bg));
+}
+.snippet .scroller.more::before { background: linear-gradient(90deg, transparent, var(--code)) }
+.tables .scroller.more::after {
+  content: "scroll →"; position: absolute; right: 0; bottom: 0;
+  padding: 6px 10px 6px 40px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--surface) 30%);
+  color: var(--ink-muted); font: .75rem var(--mono); border-radius: 10px;
+}
+.scroller.more > .scroll-frame { padding-bottom: 28px }
+article, .tables > * { margin-top: 20px }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; white-space: nowrap; border-block: 2px solid var(--ink-muted) }
+caption { color: var(--ink-muted); text-align: left; font: 600 .875rem/1.5 var(--sans); margin: 0 0 16px; white-space: normal }
+td, th { text-align: right; padding: 12px 10px; font-weight: 400 }
+th:first-child { text-align: left }
+thead { border-bottom: 1px solid var(--ink-muted) }
+thead th, .best { font-weight: 600 }
+.best { color: var(--accent-burgundy) }
+tbody tr:hover, #theme:hover, .segments button:hover { background: var(--tint) }
+.segments { background: var(--surface); border-radius: 12px; padding: 5px; width: fit-content; max-width: 100%; margin-top: 24px }
+.segments button { padding: .55rem 1rem; min-height: 40px; white-space: nowrap; border-radius: 9px; color: var(--ink-muted); font: 600 .9375rem var(--sans) }
+.segments button:is([aria-selected=true],[aria-pressed=true]) { background: var(--accent-burgundy); color: var(--bg) }
+[role=tablist] { position: relative }
+.fade { mask-image: linear-gradient(to left, transparent, var(--ink) 32px) }
+.snippet { background: var(--code); border: var(--rule); border-radius: 12px; margin-top: 16px; overflow: hidden }
+.snippet-head { padding: 6px 1.25rem; background: var(--surface); border-bottom: var(--rule); color: var(--ink-muted); font: .8125rem var(--mono) }
+.snippet button { display: flex; align-items: center; gap: 9px; border: var(--rule); border-radius: 7px; padding: 6px 10px }
+.snippet button::before { content: ""; width: 9px; height: 11px; border: 1px solid; border-radius: 2px; box-shadow: -3px 3px var(--surface), -4px 4px currentColor; margin: -2px 0 2px 4px }
+.snippet button:hover { color: var(--accent-burgundy); border-color: currentColor }
+code, pre { font: .9rem/1.7 var(--mono) }
+pre { margin: 0; padding: 1rem 1.25rem }
+footer { justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 32px 0 }
+footer a { color: var(--ink-muted); text-decoration: none }
+footer a:hover { color: var(--accent-burgundy) }
+@media (max-width: 900px) {
+  .regimes, .backbones { grid-template-columns: minmax(0,1fr) }
+  .regimes div + div, .backbones div + div { border-left: 0; border-top: var(--rule) }
+  .intro { grid-template-columns: minmax(0,1fr); gap: 32px }
+  .teaser { width: min(100%,520px); margin: auto; padding: 2% }
+  .stats { grid-template-columns: 1fr 1fr }
+  .stats div:nth-child(3) { border: 0; padding: 0 }
+}
+@media (max-width: 640px) {
+  :root { --offset: 108px }
+  .bar { flex-wrap: wrap; height: auto; gap: 8px; padding: 8px 0 }
+  nav { order: 3; width: 100%; overflow-x: auto; gap: 4px; padding: 4px 0 }
+  nav a { background: var(--surface); border-radius: 20px; padding: 5px 10px; font-size: .8rem }
+  nav a[aria-current] { background: var(--accent-burgundy); color: var(--bg); text-decoration: none }
+  nav a:focus-visible { outline-offset: -2px }
+  tr > :first-child { position: sticky; left: 0; background: var(--bg); min-width: 7rem; max-width: 40vw; white-space: normal }
+  pre, pre code { font-size: .875rem }
+  #cite pre { white-space: pre-wrap; overflow-wrap: anywhere }
+  footer { flex-direction: column; align-items: start; font-size: .8125rem }
+  .pair { grid-template-columns: 1fr }
+  .actions a { padding: 9px 13px }
+  .authors { font-size: .9rem }
+  .stats { gap: 20px 12px }
+  .stats div + div { padding-left: 12px }
+  .stats div:nth-child(3) { padding-left: 0 }
+  .stats strong { font-size: 6vw }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto }
+  * { transition: none; animation: none }
+}
+.brand { white-space: nowrap }
+.actions a { padding-inline: 14px }
+
+.teaser rect.student { stroke: var(--accent-ochre); fill: color-mix(in srgb,var(--accent-ochre) 13%,var(--bg)) }
+.teaser .output rect { fill: var(--accent-burgundy); stroke: none }
+.teaser .output text { fill: var(--bg); font-weight: 700 }
+.teaser .formula { font: 18px Georgia, serif }
+.math-card { padding: 20px; background: var(--surface); border: var(--rule); border-radius: 14px; margin-top: 32px }
+.math-wrap { overflow-x: auto; text-align: center; white-space: nowrap; font: clamp(1rem,2vw,1.4rem)/1.9 Georgia,serif }
+.math-card p { margin: 14px auto 0; padding-top: 14px; border-top: var(--rule); text-align: center; font-size: .95rem }
+.trajectory { padding: clamp(12px,3vw,32px); border: var(--rule); border-radius: 14px }
+.trajectory svg { min-width: 700px }
+.trajectory text { font: 15px var(--mono); fill: var(--ink-muted) }
+.trajectory .values text { fill: currentColor; font-weight: 500; stroke: var(--bg); stroke-width: 6; paint-order: stroke }
+.legend, .snippet-head { display: flex; align-items: center; gap: 8px; justify-content: space-between }
+.legend { justify-content: center; flex-wrap: wrap; gap: 8px 24px; font-size: .9rem }
+.legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; background: var(--accent-burgundy); border-radius: 50%; margin-right: 8px }
+.legend span + span::before { background: var(--accent-orange); border-radius: 0 }
+li { margin-block: 8px; max-width: 80ch }
+li::marker { color: var(--accent-ochre) }
+.regimes small { margin: 10px auto 0; max-width: 34ch }
+.regimes rect.memory { fill: currentColor; stroke: none }
+.regimes svg text { font: 14px var(--mono) }
+.snippet button { flex-shrink: 0 }
+@media (max-width: 740px) {
+  .bar { gap: 8px }
+  nav { gap: 8px }
+  .math-card { padding: 10px }
+  .stats strong { font-size: min(5.45vw,2rem) }
+}
+
+.snippet + small { margin-top: 12px }
